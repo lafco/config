@@ -50,7 +50,15 @@ herdr-app/.config/herdr-app/*.error
 herdr-app/.config/herdr-app/data/
 herdr-app/.config/herdr-app/frame/
 herdr-app/.config/herdr-app/icons/
-herdr-app/.config/herdr-app/mods/
+# Mods: os que eu escrevi são versionados; os shipped e o que o app gera em cada
+# pasta (jsconfig.json, gpui-kit.d.ts) ficam fora.
+herdr-app/.config/herdr-app/mods/*
+!herdr-app/.config/herdr-app/mods/picker-copy/
+!herdr-app/.config/herdr-app/mods/panel-files/
+!herdr-app/.config/herdr-app/mods/panel-changes/
+herdr-app/.config/herdr-app/mods/*/gpui-kit.d.ts
+herdr-app/.config/herdr-app/mods/*/jsconfig.json
+herdr-app/.config/herdr-app/mods/*/*.error
 herdr-app/.config/herdr-app/update-notes-media/
 herdr-app/.config/herdr-app/layouts/.state/
 

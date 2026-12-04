@@ -74,7 +74,7 @@ Cada pasta é um "pacote". `dot stow` cria symlinks de `~/dotfiles/<pasta>/` par
 ├── bash/            # .bashrc, .bash_profile, .aliases, .functions
 ├── nvim/            # ~/.config/nvim/ (LazyVim)
 ├── pi/              # ~/.pi/agent/ (settings, extensions, skills; sem folding)
-├── herdr-app/       # ~/.config/herdr-app/ (settings.json, keys.json; sem folding)
+├── herdr-app/       # ~/.config/herdr-app/ (settings, keys e meus mods; sem folding)
 ├── zellij/          # ~/.config/zellij/ (multiplexer)
 ├── television/      # ~/.config/television/ (fuzzy finder)
 ├── starship/        # ~/.config/starship.toml (prompt)
@@ -128,11 +128,15 @@ público acabava nomeando coisa interna.
 ## Herdr app (desktop)
 
 O `herdr-app` (nixpkgs-unstable, no NixOS vindo de `home/modules/ai.nix`) é o
-terminal principal da máquina daily. O pacote `herdr-app` versiona **só** o que
-é do usuário: `settings.json` e `keys.json`. O resto de `~/.config/herdr-app` é
-do app — `view.json`, `shared.json`, `window.json`, `installed.json`, `seen.json`,
-`data/`, `frame/`, `icons/`, `mods/`, `layouts/.state/` e os `*.d.ts` (reescritos a
-cada start) — e fica fora do checkout por causa do `--no-folding`.
+terminal principal da máquina daily. O pacote `herdr-app` versiona o que é do
+usuário: `settings.json`, `keys.json` e os mods próprios (hoje `picker-copy`,
+`panel-files` e `panel-changes`). O resto de `~/.config/herdr-app` é do app —
+`view.json`, `shared.json`, `window.json`, `installed.json`, `seen.json`, `data/`,
+`frame/`, `icons/`, os mods shipped, `layouts/.state/` e os `*.d.ts` (reescritos
+a cada start) — e fica fora do checkout por causa do `--no-folding`.
+
+Os mods versionados são só `main.js` + `mod.json`; o `jsconfig.json` e o
+`gpui-kit.d.ts` que o app gera em cada pasta de mod ficam no `.gitignore`.
 
 O app grava com `write_atomic`, que resolve o alvo do symlink antes do rename
 (`src/persist.rs`, `resolve_target`): editar pelas configurações do app ou pelo
@@ -144,8 +148,27 @@ reescreve a cada arrasto de painel, então o repo ganharia diff constante) e
 `programs.json` (preferências de ícone/nome de programa).
 
 ```bash
-dot stow herdr-app   # (re)aplica os links de settings.json e keys.json
+dot stow herdr-app   # (re)aplica os links de settings.json, keys.json e dos mods
 ```
+
+### Mods próprios e atalhos
+
+Os mods shipped são reescritos pelo app a cada start (editar direto vira
+`<nome>-edited`). Para mudar comportamento, o caminho é clonar
+(`herdr-app do mod.clone --name <mod> --as <nome>`) e versionar o clone:
+
+| Mod | O que faz | Atalho |
+|---|---|---|
+| `picker-copy` | clone do `picker` com `showEarlier = true`: o Ctrl+K lista todas as abas por padrão, sem recolher os spaces sem agente em "earlier" | `ctrl-k`, `ctrl-shift-k` |
+| `panel-files` | abre/fecha o painel lateral em Files | `alt-shift-f` |
+| `panel-changes` | abre/fecha o painel lateral em Changes | `alt-shift-c` |
+
+`panel-files` e `panel-changes` são shims: a tecla abre o mod como overlay 1x1
+invisível, ele roda `layout.select` + `layout.show` (ou `layout.hide`, se o
+painel já está naquele filho) e se fecha na hora. `keys.json` aceita uma só
+ação por tecla, e não existe comando que mostre o painel já escolhendo o filho.
+Os botões de mouse que abrem o picker (lupa da sidebar, chip do layout
+`terminals`) continuam no `picker` original, com o fold.
 
 ## Links locais (conteúdo privado)
 
